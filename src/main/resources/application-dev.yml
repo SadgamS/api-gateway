@@ -1,0 +1,68 @@
+# ==========================================
+# DEVELOPMENT ENVIRONMENT CONFIGURATION
+# API Gateway - Spring Boot 3.2.2
+# ==========================================
+#
+# Clean Code: Separate configurations by environment
+# This file overrides application.yml settings for DEV
+#
+# ==========================================
+
+server:
+  port: 8080
+
+spring:
+  # Redis Configuration (Local)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # No password for local development
+      timeout: 2000ms
+
+# Eureka Configuration (Local)
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+    registerWithEureka: true
+    fetchRegistry: true
+
+# JWT Configuration (Development - NOT for production!)
+jwt:
+  secret: dev-secret-key-for-local-development-only-minimum-256-bits-long-do-not-use-in-production
+  expiration: 86400000  # 24 hours
+
+# Logging Configuration (Verbose for development)
+logging:
+  level:
+    root: INFO
+    com.ecommerce.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.data.redis: DEBUG
+    io.github.resilience4j: DEBUG
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}"
+
+# Management & Actuator (Open for development)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  # Expose all endpoints in dev
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# Resilience4j - More lenient settings for development
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        waitDurationInOpenState: 5s
